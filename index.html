@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JOUJLE – HACKER MG</title>
+
+<style>
+:root{
+  --red:#ff0000;
+  --neon:#00ff66;
+  --font:'Courier New', monospace;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:var(--font);
+  background:#000;
+  color:var(--neon);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  overflow:hidden;
+}
+#matrix{position:fixed;inset:0;z-index:0}
+
+.box{
+  position:relative;
+  z-index:1;
+  width:100%;
+  max-width:400px;
+  background:rgba(0,0,0,.85);
+  border:2px solid var(--red);
+  border-radius:12px;
+  padding:20px;
+  box-shadow:0 0 25px var(--red);
+}
+h1{text-align:center;color:var(--red)}
+label{font-weight:bold}
+input{
+  width:100%;
+  padding:12px;
+  margin-bottom:15px;
+  background:#111;
+  border:none;
+  border-radius:6px;
+  color:var(--neon);
+  font-family:var(--font);
+}
+button{
+  width:100%;
+  padding:12px;
+  background:var(--red);
+  border:none;
+  color:#fff;
+  border-radius:6px;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:hover{background:#cc0000}
+.hidden{display:none}
+
+/* LOADING */
+.scan-text{
+  font-size:18px;
+  font-weight:bold;
+  text-align:center;
+  color:#00ff66;
+  text-shadow:0 0 10px #00ff66;
+  animation:pulse 1.5s infinite;
+}
+@keyframes pulse{50%{opacity:.6}}
+
+.codebox{
+  margin-top:10px;
+  height:90px;
+  background:#000;
+  border:1px solid var(--neon);
+  padding:8px;
+  font-size:12px;
+  overflow:auto;
+}
+.bar{height:8px;background:#222;border-radius:5px;overflow:hidden;margin-top:10px}
+.progress{height:100%;width:0%;background:var(--red)}
+
+.result{
+  background:#111;
+  border:1px solid var(--red);
+  border-radius:8px;
+  padding:15px;
+}
+.fakepass{color:#00ffcc;font-weight:bold}
+.risk{text-align:center;color:#ff3333;font-weight:bold;margin-top:10px}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<!-- LOGIN -->
+<div class="box" id="loginBox">
+  <h1>JOUJLE</h1>
+  <p style="text-align:center">HACKER MG 😈💻</p>
+  <label>CODE D’ACCÈS</label>
+  <input type="password" id="code">
+  <button onclick="checkCode()">ENTRER</button>
+</div>
+
+<!-- SEARCH -->
+<div class="box hidden" id="searchBox">
+  <h1>RECHERCHE</h1>
+  <label>Nom</label>
+  <input id="nom" placeholder="Entrez le nom">
+  <label>NUMÉRO</label>
+  <input id="contact" placeholder="Entrez le numéro">
+  <button onclick="startSearch()">LANCER</button>
+</div>
+
+<!-- LOADING -->
+<div class="box hidden" id="loadingBox">
+  <div class="scan-text">SYSTEM SCAN… <span id="percent">0%</span></div>
+  <div class="codebox" id="codebox">> initializing system…</div>
+  <div class="bar"><div class="progress" id="progress"></div></div>
+</div>
+
+<!-- RESULT -->
+<div class="box hidden" id="resultBox">
+  <h1>RÉSULTAT</h1>
+  <div class="result">
+    <p><b>Nom :</b> <span id="rNom"></span></p>
+    <p><b>Numéro :</b> <span id="rContact"></span></p>
+    <p><b>Mot de passe :</b> <span id="rPass" class="fakepass"></span></p>
+  </div>
+  <div class="risk" id="riskText"></div>
+  <button onclick="reset()">RETOUR</button>
+</div>
+
+<script>
+/* MATRIX */
+const c=document.getElementById("matrix"),ctx=c.getContext("2d");
+function resize(){c.width=innerWidth;c.height=innerHeight}
+resize();addEventListener("resize",resize);
+const chars="01ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+let font=14,cols=Math.floor(c.width/font),drops=Array(cols).fill(1);
+setInterval(()=>{
+ ctx.fillStyle="rgba(0,0,0,.1)";
+ ctx.fillRect(0,0,c.width,c.height);
+ ctx.fillStyle="#0f0";
+ ctx.font=font+"px monospace";
+ drops.forEach((y,i)=>{
+  ctx.fillText(chars[Math.floor(Math.random()*chars.length)],i*font,y*font);
+  if(y*font>c.height&&Math.random()>0.97)drops[i]=0;
+  drops[i]++;
+ });
+},33);
+
+/* APP */
+const ACCESS_CODE="112234";
+
+const loginBox=document.getElementById("loginBox");
+const searchBox=document.getElementById("searchBox");
+const loadingBox=document.getElementById("loadingBox");
+const resultBox=document.getElementById("resultBox");
+
+const percent=document.getElementById("percent");
+const progress=document.getElementById("progress");
+const codebox=document.getElementById("codebox");
+
+const rNom=document.getElementById("rNom");
+const rContact=document.getElementById("rContact");
+const rPass=document.getElementById("rPass");
+const riskText=document.getElementById("riskText");
+
+function fakePassword(){
+ const c="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+ return Array.from({length:10},()=>c[Math.random()*c.length|0]).join("");
+}
+
+function checkCode(){
+ if(document.getElementById("code").value===ACCESS_CODE){
+  loginBox.classList.add("hidden");
+  searchBox.classList.remove("hidden");
+ } else alert("Code incorrect");
+}
+
+function startSearch(){
+ const nom=document.getElementById("nom").value;
+ const contact=document.getElementById("contact").value;
+ if(!nom||!contact){alert("Champs obligatoires");return;}
+
+ searchBox.classList.add("hidden");
+ loadingBox.classList.remove("hidden");
+
+ let p=0;
+ const totalTime=49000;          // 49 secondes
+ const intervalTime=totalTime/100;
+
+ const timer=setInterval(()=>{
+  p++;
+  percent.textContent=p+"%";
+  progress.style.width=p+"%";
+  codebox.innerHTML+="<br>> scanning block "+p;
+  codebox.scrollTop=codebox.scrollHeight;
+
+  if(p>=100){
+   clearInterval(timer);
+   loadingBox.classList.add("hidden");
+   resultBox.classList.remove("hidden");
+   rNom.textContent=nom;
+   rContact.textContent=contact;
+   rPass.textContent=fakePassword();
+   riskText.textContent="⚠️ RISQUE : "+(Math.floor(Math.random()*81)+10)+"% VRAI";
+  }
+ },intervalTime);
+}
+
+function reset(){
+ resultBox.classList.add("hidden");
+ searchBox.classList.remove("hidden");
+ percent.textContent="0%";
+ progress.style.width="0%";
+ codebox.innerHTML="> initializing system…";
+}
+</script>
+
+</body>
+</html>
